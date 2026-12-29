@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="12" fill="#06090F"/>
+  <rect x="4" y="4" width="56" height="56" rx="9" stroke="#2672E6" stroke-opacity="0.55" stroke-width="1.5"/>
+  <path d="M16 44C25 46 39 39 48 20" stroke="#4BB8F2" stroke-width="3" stroke-linecap="round"/>
+  <path d="M41 20h8v8" stroke="#4BB8F2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="12" y="37" fill="#EEF3F9" font-family="Georgia, serif" font-weight="700" font-size="18" letter-spacing="1">BDE</text>
+</svg>

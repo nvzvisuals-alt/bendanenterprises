@@ -1,0 +1,17 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Internal journals, audit ledgers & raw source masters (never publish to GitHub)
+internal/
+stateless.md
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log

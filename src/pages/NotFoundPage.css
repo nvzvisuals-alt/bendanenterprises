@@ -1,0 +1,17 @@
+.corp-notfound__main {
+  min-height: 62svh;
+  display: grid;
+  align-items: center;
+  padding-block: 4rem;
+}
+
+.corp-notfound__inner {
+  max-width: 44rem;
+}
+
+.corp-notfound__actions {
+  margin-top: 1.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}

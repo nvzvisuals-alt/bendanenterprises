@@ -1,0 +1,43 @@
+.legal-prose {
+  max-width: 48rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.legal-block {
+  padding: clamp(1.35rem, 3vw, 2rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+}
+
+.legal-block h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.legal-block p {
+  margin: 0.8rem 0 0;
+  font-size: 0.93rem;
+  line-height: 1.68;
+  color: var(--ink-secondary);
+}
+
+.legal-review-flag {
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--cyan);
+  background: var(--bg-ground);
+  color: var(--ink-primary) !important;
+}
+
+.legal-back {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+}

@@ -1,0 +1,3 @@
+# Preview build — indexing disabled until explicit owner publication approval.
+User-agent: *
+Disallow: /
