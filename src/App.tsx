@@ -137,7 +137,7 @@ export function App() {
         </section>
 
         {/* ====================================================================
-            3. LIVE CONTACT SECTION (WIRED TO nvzvisuals@gmail.com)
+            3. LIVE CONTACT SECTION (WIRED TO Kbendan@bendanenterprises.com)
             ==================================================================== */}
         <ContactSection />
       </main>

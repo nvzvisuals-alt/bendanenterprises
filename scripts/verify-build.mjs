@@ -13,7 +13,7 @@ const IS_PUBLIC = requestedMode === 'public';
 const SITE_URL = (process.env.VITE_SITE_URL || 'https://bendanenterprises.com')
   .trim()
   .replace(/\/$/, '');
-const APPROVED_EMAIL = (process.env.VITE_CORPORATE_EMAIL || 'nvzvisuals@gmail.com')
+const APPROVED_EMAIL = (process.env.VITE_CORPORATE_EMAIL || 'Kbendan@bendanenterprises.com')
   .trim()
   .replace(/^mailto:/i, '');
 
@@ -27,6 +27,7 @@ const FORBIDDEN_PATTERNS = [
   { label: 'Dead placeholder anchor href="#"', regex: /href="#"/i },
   { label: 'Unapproved checkout link', regex: /checkout\.stripe\.com/i },
   { label: 'Potential secret or API key', regex: /(CF_API_TOKEN|CLOUDFLARE_API_TOKEN|GEMINI_API_KEY|RESEND_API_KEY|BEGIN PRIVATE KEY|ghp_[A-Za-z0-9]{20,})/ },
+  { label: 'Removed personal Gmail address', regex: /nvzvisuals@gmail\.com/i },
 ];
 
 const TEXT_EXTS = new Set(['.ts', '.tsx', '.js', '.jsx', '.css', '.html', '.txt', '.svg', '.json', '.xml']);

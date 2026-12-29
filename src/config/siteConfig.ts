@@ -11,7 +11,7 @@
  *   directly to your backend instead of FormSubmit with zero UI changes.
  */
 
-const DEFAULT_CONTACT_EMAIL = 'nvzvisuals@gmail.com';
+const DEFAULT_CONTACT_EMAIL = 'Kbendan@bendanenterprises.com';
 
 const configuredEmail = (import.meta.env.VITE_CORPORATE_EMAIL ?? '').trim() || DEFAULT_CONTACT_EMAIL;
 const configuredCustomEndpoint = (import.meta.env.VITE_CONTACT_ENDPOINT ?? '').trim();

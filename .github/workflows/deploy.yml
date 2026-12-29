@@ -34,7 +34,7 @@ jobs:
         env:
           VITE_SITE_URL: ${{ vars.VITE_SITE_URL || 'https://bendanenterprises.com' }}
           VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH || '/' }}
-          VITE_CORPORATE_EMAIL: ${{ vars.VITE_CORPORATE_EMAIL || 'nvzvisuals@gmail.com' }}
+          VITE_CORPORATE_EMAIL: ${{ vars.VITE_CORPORATE_EMAIL || 'Kbendan@bendanenterprises.com' }}
           VITE_CONTACT_ENDPOINT: ${{ vars.VITE_CONTACT_ENDPOINT || '' }}
         run: npm run build
 
