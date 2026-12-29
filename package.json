@@ -1,15 +1,15 @@
 {
   "name": "ben-dan-enterprises",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --port 5175",
     "typecheck": "tsc --noEmit",
-    "verify:build": "node scripts/verify-build.mjs --mode=preview",
-    "verify:public": "node scripts/verify-build.mjs --mode=public",
-    "build": "tsc --noEmit && vite build && node scripts/prepare-release-dist.mjs && node scripts/verify-build.mjs --mode=preview",
-    "build:public": "node scripts/build-release.mjs",
+    "verify:build": "node scripts/verify-build.mjs --mode=public",
+    "verify:preview": "node scripts/verify-build.mjs --mode=preview",
+    "build": "tsc --noEmit && vite build && node scripts/prepare-release-dist.mjs && node scripts/verify-build.mjs --mode=public",
+    "build:preview": "node scripts/build-preview.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4175"
   },
   "dependencies": {
@@ -17,20 +17,12 @@
     "@fontsource-variable/syne": "^5.2.0",
     "@fontsource/cormorant-garamond": "^5.2.0",
     "@fontsource/ibm-plex-mono": "^5.2.0",
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
-    "gsap": "^3.15.1",
-    "lenis": "^1.3.1",
-    "motion": "^12.43.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7",
-    "three": "^0.174.0"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.174.0",
     "@vitejs/plugin-react": "^4.7.0",
     "typescript": "^5.9.3",
     "vite": "^6.4.6"

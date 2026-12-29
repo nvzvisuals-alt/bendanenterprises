@@ -4,131 +4,14 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const DIST_DIR = path.join(ROOT, 'dist');
-const IS_PUBLIC_RELEASE = process.env.PUBLIC_RELEASE === 'true';
-const SITE_URL = (process.env.VITE_SITE_URL || 'https://bendanenterprises.com').trim().replace(/\/$/, '');
-
-const PUBLIC_ROUTES = [
-  {
-    route: '/',
-    title: 'Ben-Dan Enterprises LLC — Technology, Advisory & Media',
-    description:
-      'Ben-Dan Enterprises LLC is an independent operating umbrella engineering practical software, resolving operational bottlenecks, and crafting structured media assets.',
-    noscriptSummary:
-      'Ben-Dan Enterprises LLC (Pennsylvania LLC) — Corporate umbrella across Technology & Software (SaaS, Software), Consulting & Business Solutions (Business Consulting, General Consulting), and Media & Knowledge (Videography, Video Editing, Infoproducts).',
-  },
-  {
-    route: '/divisions',
-    title: 'Divisions & Business Lines — Ben-Dan Enterprises LLC',
-    description:
-      'Detailed structure of Ben-Dan Enterprises LLC across Technology & Software, Consulting & Business Solutions, and Media & Knowledge.',
-    noscriptSummary:
-      'Complete breakdown of all three operating divisions and seven defined business lines within Ben-Dan Enterprises LLC.',
-  },
-  {
-    route: '/demonstrations',
-    title: 'Demonstrations & Media Reel — Ben-Dan Enterprises LLC',
-    description:
-      'Recorded system walkthroughs, software demonstrations, and selective visual production reels hosted via YouTube.',
-    noscriptSummary:
-      'Video demonstration theater spanning operational systems automation, standalone software architecture, and selective visual production.',
-  },
-  {
-    route: '/contact',
-    title: 'Contact & Service Routing — Ben-Dan Enterprises LLC',
-    description:
-      'Initiate a corporate, consulting, partnership, or selective media inquiry with Ben-Dan Enterprises LLC.',
-    noscriptSummary:
-      'Route consulting, software, selective media, or partnership inquiries directly to Ben-Dan Enterprises LLC.',
-  },
-  {
-    route: '/legal',
-    title: 'Governance, Privacy & Legal Information — Ben-Dan Enterprises LLC',
-    description:
-      'Entity governance disclosures, privacy posture, and terms review status for Ben-Dan Enterprises LLC.',
-    noscriptSummary:
-      'Corporate identity, privacy-first site posture, and legal disclosures for Ben-Dan Enterprises LLC.',
-  },
-];
+// Public Release is the default for v3.0 launch; set PREVIEW_MODE=true for noindex staging.
+const IS_PUBLIC_RELEASE = process.env.PREVIEW_MODE !== 'true';
+const SITE_URL = (process.env.VITE_SITE_URL || 'https://bendanenterprises.com')
+  .trim()
+  .replace(/\/$/, '');
 
 function escapeAttr(value) {
   return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-function escapeHtml(value) {
-  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-function buildRouteHtml(baseHtml, { route, title, description, noscriptSummary, isNotFound = false }) {
-  let html = baseHtml;
-
-  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
-  html = html.replace(
-    /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
-    `<meta name="description" content="${escapeAttr(description)}" />`
-  );
-  html = html.replace(
-    /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
-    `<meta property="og:title" content="${escapeAttr(title)}" />`
-  );
-  html = html.replace(
-    /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
-    `<meta property="og:description" content="${escapeAttr(description)}" />`
-  );
-  html = html.replace(
-    /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
-    `<meta name="twitter:title" content="${escapeAttr(title)}" />`
-  );
-  html = html.replace(
-    /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
-    `<meta name="twitter:description" content="${escapeAttr(description)}" />`
-  );
-
-  if (noscriptSummary) {
-    const noscriptBlock = `<noscript><main style="max-width:48rem;margin:3rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif"><h1>${escapeHtml(
-      title
-    )}</h1><p>${escapeHtml(noscriptSummary)}</p></main></noscript>`;
-    html = html.replace('<div id="root"></div>', `<div id="root"></div>\n    ${noscriptBlock}`);
-  }
-
-  if (IS_PUBLIC_RELEASE && !isNotFound) {
-    const canonicalUrl = `${SITE_URL}${route === '/' ? '/' : route}`;
-    const ogImageUrl = `${SITE_URL}/og-share.png`;
-
-    html = html.replace(/\s*<meta\s+name="robots"\s+content="noindex,\s*nofollow"\s*\/?>/i, '\n    ');
-    html = html.replace(
-      /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
-      `<meta property="og:image" content="${escapeAttr(ogImageUrl)}" />`
-    );
-    html = html.replace(
-      /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i,
-      `<meta name="twitter:image" content="${escapeAttr(ogImageUrl)}" />`
-    );
-
-    const jsonLd =
-      route === '/'
-        ? JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'Organization',
-            name: 'Ben-Dan Enterprises LLC',
-            url: SITE_URL,
-            logo: `${SITE_URL}/images/bde-logo-512.webp`,
-            description,
-          })
-        : '';
-
-    const extraHeadTags = [
-      `<link rel="canonical" href="${escapeAttr(canonicalUrl)}" />`,
-      `<meta property="og:url" content="${escapeAttr(canonicalUrl)}" />`,
-      jsonLd ? `<script type="application/ld+json">${jsonLd}</script>` : '',
-    ]
-      .filter(Boolean)
-      .join('\n    ');
-    html = html.replace(/<\/head>/i, `    ${extraHeadTags}\n  </head>`);
-  } else if (!/<meta\s+name="robots"\s+content="noindex,\s*nofollow"\s*\/?>/i.test(html)) {
-    html = html.replace(/<\/head>/i, '    <meta name="robots" content="noindex, nofollow" />\n  </head>');
-  }
-
-  return html;
 }
 
 function computeInlineScriptHashes(html) {
@@ -145,121 +28,63 @@ function computeInlineScriptHashes(html) {
   return hashes;
 }
 
-function writeDistHeaders(sampleHtmls) {
-  const hashSet = new Set();
-  for (const h of sampleHtmls) {
-    for (const digest of computeInlineScriptHashes(h)) {
-      hashSet.add(digest);
-    }
-  }
-
-  const contactEndpoint = (process.env.VITE_CONTACT_ENDPOINT || '').trim();
-  const connectSources = ["'self'"];
-  if (contactEndpoint) {
-    try {
-      connectSources.push(new URL(contactEndpoint).origin);
-    } catch {
-      // Ignore invalid origin
-    }
-  }
-
-  // Explicitly permits privacy-enhanced YouTube demonstration embeds while keeping strict defaults
-  const csp = [
-    "default-src 'self'",
-    `script-src 'self' ${[...hashSet].join(' ')}`.trim(),
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://i.ytimg.com",
-    "font-src 'self' data:",
-    `connect-src ${connectSources.join(' ')}`,
-    "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
-    "worker-src 'self' blob:",
-    "object-src 'none'",
-    "frame-ancestors 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    'upgrade-insecure-requests',
-  ].join('; ');
-
-  const lines = [
-    '# Optional static host headers (GitHub Pages serves dist/ natively; Cloudflare/Netlify mirror compatible)',
-    '/*',
-    `  Content-Security-Policy: ${csp}`,
-    '  X-Content-Type-Options: nosniff',
-    '  Referrer-Policy: strict-origin-when-cross-origin',
-    '  X-Frame-Options: DENY',
-    '  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()',
-    '  Cross-Origin-Opener-Policy: same-origin-allow-popups',
-    '  Cross-Origin-Resource-Policy: same-origin',
-  ];
-
-  if (!IS_PUBLIC_RELEASE) {
-    lines.push('  X-Robots-Tag: noindex, nofollow');
-  }
-
-  lines.push(
-    '',
-    '/404.html',
-    '  X-Robots-Tag: noindex, nofollow',
-    '',
-    '/assets/*',
-    '  Cache-Control: public, max-age=31536000, immutable',
-    '',
-    '/images/*',
-    '  Cache-Control: public, max-age=2592000',
-    ''
-  );
-
-  fs.writeFileSync(path.join(DIST_DIR, '_headers'), lines.join('\n'), 'utf8');
-}
-
 function main() {
   const indexPath = path.join(DIST_DIR, 'index.html');
   if (!fs.existsSync(indexPath)) {
     throw new Error('dist/index.html not found. Run vite build first.');
   }
 
-  const baseHtml = fs.readFileSync(indexPath, 'utf8');
-  const renderedHtmls = [];
+  let html = fs.readFileSync(indexPath, 'utf8');
 
-  for (const item of PUBLIC_ROUTES) {
-    const rendered = buildRouteHtml(baseHtml, item);
-    renderedHtmls.push(rendered);
-    if (item.route === '/') {
-      fs.writeFileSync(indexPath, rendered, 'utf8');
-    } else {
-      const targetDir = path.join(DIST_DIR, item.route.replace(/^\//, ''));
-      fs.mkdirSync(targetDir, { recursive: true });
-      fs.writeFileSync(path.join(targetDir, 'index.html'), rendered, 'utf8');
-    }
-  }
-
-  const notFoundHtml = buildRouteHtml(baseHtml, {
-    route: '/404',
-    title: 'Page Not Found — Ben-Dan Enterprises LLC',
-    description: 'The requested page could not be found on Ben-Dan Enterprises.',
-    noscriptSummary: 'Page not found on Ben-Dan Enterprises LLC.',
-    isNotFound: true,
-  });
-  fs.writeFileSync(path.join(DIST_DIR, '404.html'), notFoundHtml, 'utf8');
-
-  // Ensure .nojekyll exists in dist/ for GitHub Pages
-  fs.writeFileSync(path.join(DIST_DIR, '.nojekyll'), '', 'utf8');
+  const noscriptSummary =
+    '<noscript><main style="max-width:44rem;margin:3rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif"><h1>Ben-Dan Enterprises LLC</h1><p>Pennsylvania limited liability company serving as an independent operating umbrella across Technology &amp; Software, Consulting &amp; Business Solutions, and Media &amp; Knowledge.</p><p>Contact: <a href="mailto:nvzvisuals@gmail.com">nvzvisuals@gmail.com</a></p></main></noscript>';
+  html = html.replace('<div id="root"></div>', `<div id="root"></div>\n    ${noscriptSummary}`);
 
   const robotsPath = path.join(DIST_DIR, 'robots.txt');
   const sitemapPath = path.join(DIST_DIR, 'sitemap.xml');
   const cnamePath = path.join(DIST_DIR, 'CNAME');
 
   if (IS_PUBLIC_RELEASE) {
-    // Emit GitHub Pages custom domain CNAME automatically in public release mode
+    const canonicalUrl = `${SITE_URL}/`;
+    const ogImageUrl = `${SITE_URL}/og-share.png`;
+
+    html = html.replace(
+      /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:image" content="${escapeAttr(ogImageUrl)}" />`
+    );
+    html = html.replace(
+      /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="twitter:image" content="${escapeAttr(ogImageUrl)}" />`
+    );
+
+    const jsonLd = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'Ben-Dan Enterprises LLC',
+      url: SITE_URL,
+      logo: `${SITE_URL}/images/bde-logo-512.webp`,
+      description:
+        'Pennsylvania-based operating umbrella across technology and software, consulting and business solutions, and media.',
+    });
+
+    const extraHeadTags = [
+      `<link rel="canonical" href="${escapeAttr(canonicalUrl)}" />`,
+      `<meta property="og:url" content="${escapeAttr(canonicalUrl)}" />`,
+      `<script type="application/ld+json">${jsonLd}</script>`,
+    ].join('\n    ');
+
+    html = html.replace(/<\/head>/i, `    ${extraHeadTags}\n  </head>`);
+
+    // GitHub Pages custom domain CNAME
     try {
       const hostname = new URL(SITE_URL).hostname;
       fs.writeFileSync(cnamePath, `${hostname}\n`, 'utf8');
     } catch {
-      // Skip malformed SITE_URL
+      // Skip invalid URL
     }
 
     const robotsTxt = [
-      '# Production public release — verified search & social crawlers',
+      '# Production release — verified search engines & social link previews',
       'User-agent: Googlebot',
       'Allow: /',
       '',
@@ -287,29 +112,102 @@ function main() {
     fs.writeFileSync(robotsPath, robotsTxt, 'utf8');
 
     const today = new Date().toISOString().slice(0, 10);
-    const urls = PUBLIC_ROUTES.map(
-      (r) =>
-        `  <url>\n    <loc>${SITE_URL}${r.route === '/' ? '/' : r.route}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`
-    ).join('\n');
     fs.writeFileSync(
       sitemapPath,
-      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+      [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        '  <url>',
+        `    <loc>${canonicalUrl}</loc>`,
+        `    <lastmod>${today}</lastmod>`,
+        '  </url>',
+        '</urlset>',
+        '',
+      ].join('\n'),
       'utf8'
     );
   } else {
-    fs.writeFileSync(
-      robotsPath,
-      '# Preview build — indexing disabled until explicit owner publication approval.\nUser-agent: *\nDisallow: /\n',
-      'utf8'
+    html = html.replace(
+      /<\/head>/i,
+      '    <meta name="robots" content="noindex, nofollow" />\n  </head>'
     );
+    fs.writeFileSync(robotsPath, 'User-agent: *\nDisallow: /\n', 'utf8');
     if (fs.existsSync(sitemapPath)) fs.unlinkSync(sitemapPath);
     if (fs.existsSync(cnamePath)) fs.unlinkSync(cnamePath);
   }
 
-  writeDistHeaders(renderedHtmls);
+  fs.writeFileSync(indexPath, html, 'utf8');
+
+  // Clean GitHub Pages 404 page
+  const notFoundHtml = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Page Not Found — Ben-Dan Enterprises LLC</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#05070c;color:#f2f6fb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:2rem}
+    main{max-width:34rem}
+    p{color:#b5c3d7;line-height:1.6}
+    a{display:inline-block;margin-top:1rem;padding:0.7rem 1.4rem;border-radius:3px;background:#256ee0;color:#fff;text-decoration:none;font-weight:600}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Page not found</h1>
+    <p>The page you requested does not exist on Ben-Dan Enterprises LLC.</p>
+    <a href="/">Return to homepage &rarr;</a>
+  </main>
+</body>
+</html>`;
+  fs.writeFileSync(path.join(DIST_DIR, '404.html'), notFoundHtml, 'utf8');
+  fs.writeFileSync(path.join(DIST_DIR, '.nojekyll'), '', 'utf8');
+
+  // Security headers (used if mirrored to Cloudflare/Netlify; harmless on GitHub Pages)
+  const hashes = computeInlineScriptHashes(html);
+  const customEndpoint = (process.env.VITE_CONTACT_ENDPOINT || '').trim();
+  const connectList = ["'self'", 'https://formsubmit.co'];
+  if (customEndpoint) {
+    try {
+      connectList.push(new URL(customEndpoint).origin);
+    } catch {
+      // Ignore malformed origin
+    }
+  }
+
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' ${hashes.join(' ')}`.trim(),
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self' data:",
+    `connect-src ${connectList.join(' ')}`,
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self' https://formsubmit.co",
+    'upgrade-insecure-requests',
+  ].join('; ');
+
+  const headers = [
+    '/*',
+    `  Content-Security-Policy: ${csp}`,
+    '  X-Content-Type-Options: nosniff',
+    '  Referrer-Policy: strict-origin-when-cross-origin',
+    '  X-Frame-Options: DENY',
+    '  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()',
+    '',
+    '/assets/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '',
+  ].join('\n');
+  fs.writeFileSync(path.join(DIST_DIR, '_headers'), headers, 'utf8');
 
   console.log(
-    `[prepare-release-dist:BenDanEnterprises] Mode=${IS_PUBLIC_RELEASE ? 'PUBLIC' : 'PREVIEW'} — generated ${PUBLIC_ROUTES.length} static route HTML shells, 404.html, .nojekyll, robots.txt, _headers${IS_PUBLIC_RELEASE ? ', CNAME, sitemap.xml' : ''}.`
+    `[prepare-release-dist:BenDanEnterprises] Mode=${IS_PUBLIC_RELEASE ? 'PUBLIC' : 'PREVIEW'} — dist/ ready${
+      IS_PUBLIC_RELEASE ? ` (CNAME=${new URL(SITE_URL).hostname}, sitemap.xml, canonical)` : ' (noindex)'
+    }.`
   );
 }
 

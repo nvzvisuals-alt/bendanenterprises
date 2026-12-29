@@ -1,0 +1,250 @@
+import { useState, type FormEvent } from 'react';
+import { SITE_CONFIG } from '../config/siteConfig';
+import './ContactSection.css';
+
+interface FormState {
+  name: string;
+  email: string;
+  topic: string;
+  message: string;
+  honeypot: string;
+}
+
+const INITIAL_FORM: FormState = {
+  name: '',
+  email: '',
+  topic: 'General Inquiry',
+  message: '',
+  honeypot: '',
+};
+
+type SubmitStatus = 'idle' | 'submitting' | 'sent' | 'error';
+
+export function ContactSection() {
+  const [form, setForm] = useState<FormState>(INITIAL_FORM);
+  const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
+  const [status, setStatus] = useState<SubmitStatus>('idle');
+  const [feedback, setFeedback] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  const { email: targetEmail, customEndpoint, formSubmitEndpoint } = SITE_CONFIG.contact;
+  const activeEndpoint = customEndpoint || formSubmitEndpoint;
+  const usingCustomBackend = Boolean(customEndpoint);
+
+  const mailtoFallbackHref = `mailto:${targetEmail}?subject=${encodeURIComponent(
+    `[${form.topic}] Inquiry — ${SITE_CONFIG.legalName}`
+  )}&body=${encodeURIComponent(
+    `Name: ${form.name.trim()}\nReply Email: ${form.email.trim()}\n\n${form.message.trim()}`
+  )}`;
+
+  const validate = () => {
+    const next: Partial<Record<keyof FormState, string>> = {};
+    if (form.name.trim().length < 2) next.name = 'Please enter your name.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      next.email = 'Please enter a valid email address.';
+    }
+    if (form.message.trim().length < 10) {
+      next.message = 'Please include a short message so we know how to help.';
+    }
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (form.honeypot.trim().length > 0) return;
+    if (!validate()) return;
+
+    setStatus('submitting');
+    setFeedback('');
+
+    try {
+      const payload = usingCustomBackend
+        ? {
+            name: form.name.trim(),
+            email: form.email.trim(),
+            topic: form.topic,
+            message: form.message.trim(),
+          }
+        : {
+            name: form.name.trim(),
+            email: form.email.trim(),
+            topic: form.topic,
+            message: form.message.trim(),
+            _subject: `[Ben-Dan Enterprises] ${form.topic} from ${form.name.trim()}`,
+            _template: 'table',
+            _captcha: 'false',
+            _honey: '',
+          };
+
+      const res = await fetch(activeEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      const isOk = res.ok && data?.success !== 'false' && data?.success !== false;
+
+      if (!isOk) {
+        throw new Error(typeof data?.message === 'string' ? data.message : `HTTP ${res.status}`);
+      }
+
+      setStatus('sent');
+      setFeedback(
+        'Message sent. Thank you for reaching out—we will review your inquiry and reply directly.'
+      );
+      setForm(INITIAL_FORM);
+    } catch {
+      setStatus('error');
+      setFeedback(
+        `We couldn't submit through the form right now. Please email ${targetEmail} directly or use the email button below.`
+      );
+    }
+  };
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(targetEmail);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2400);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <section id="contact" className="contact-band" aria-labelledby="contact-heading">
+      <div className="container contact-grid">
+        {/* Left Editorial Contact Info */}
+        <div className="contact-copy">
+          <span className="kicker">Direct Inquiries</span>
+          <h2 id="contact-heading" className="contact-title">
+            Get in <em>touch.</em>
+          </h2>
+          <p className="contact-lead">
+            For general inquiries, operational consulting, media opportunities, or company
+            correspondence, send a note using the form or reach out directly by email.
+          </p>
+
+          <div className="contact-direct-block">
+            <span className="contact-direct-block__label">Direct Email</span>
+            <a href={`mailto:${targetEmail}`} className="contact-direct-block__email">
+              {targetEmail}
+            </a>
+            <div className="contact-direct-block__actions">
+              <button type="button" className="contact-copy-btn" onClick={handleCopyEmail}>
+                {copied ? 'Email copied ✓' : 'Copy email address'}
+              </button>
+              <span className="sr-only" aria-live="polite">
+                {copied ? 'Email address copied to clipboard.' : ''}
+              </span>
+            </div>
+          </div>
+
+          <p className="contact-safety-note">
+            Please do not include confidential customer records, credentials, or sensitive personal
+            files in an initial inquiry.
+          </p>
+        </div>
+
+        {/* Right Live Email Form */}
+        <div className="contact-form-wrap">
+          <form onSubmit={handleSubmit} noValidate className="contact-form">
+            {/* Spam Honeypot */}
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="bde-honey">Leave blank</label>
+              <input
+                id="bde-honey"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={form.honeypot}
+                onChange={(e) => setForm((p) => ({ ...p, honeypot: e.target.value }))}
+              />
+            </div>
+
+            <div className="contact-form-two">
+              <div className="field">
+                <label htmlFor="bde-name">Name *</label>
+                <input
+                  id="bde-name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  aria-invalid={Boolean(errors.name)}
+                  value={form.name}
+                  onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                />
+                {errors.name && <span className="field-error">{errors.name}</span>}
+              </div>
+
+              <div className="field">
+                <label htmlFor="bde-email">Email *</label>
+                <input
+                  id="bde-email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  aria-invalid={Boolean(errors.email)}
+                  value={form.email}
+                  onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+                />
+                {errors.email && <span className="field-error">{errors.email}</span>}
+              </div>
+            </div>
+
+            <div className="field">
+              <label htmlFor="bde-topic">Inquiry area</label>
+              <select
+                id="bde-topic"
+                value={form.topic}
+                onChange={(e) => setForm((p) => ({ ...p, topic: e.target.value }))}
+              >
+                <option>General Inquiry</option>
+                <option>Technology &amp; Software</option>
+                <option>Consulting &amp; Business Solutions</option>
+                <option>Media &amp; Knowledge</option>
+                <option>Partnership / Corporate</option>
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="bde-message">Message *</label>
+              <textarea
+                id="bde-message"
+                rows={5}
+                required
+                aria-invalid={Boolean(errors.message)}
+                placeholder="How can we help?"
+                value={form.message}
+                onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
+              />
+              {errors.message && <span className="field-error">{errors.message}</span>}
+            </div>
+
+            <div className="contact-form-foot">
+              <button type="submit" className="btn-primary" disabled={status === 'submitting'}>
+                {status === 'submitting' ? 'Sending…' : 'Send message →'}
+              </button>
+            </div>
+          </form>
+
+          {status !== 'idle' && feedback && (
+            <div className={`form-status form-status--${status}`} role="status" aria-live="polite">
+              <p>{feedback}</p>
+              {status === 'error' && (
+                <a href={mailtoFallbackHref} className="form-status__fallback">
+                  Open prefilled email in your mail app ↗
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

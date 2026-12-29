@@ -1,17 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
 import { SITE_CONFIG } from '../config/siteConfig';
 import { useTheme } from '../hooks/useTheme';
-import { useVisualPrefs } from '../hooks/useVisualPrefs';
 import './SiteHeader.css';
-
-const NAV_ITEMS = [
-  { to: '/', label: 'Overview', end: true },
-  { to: '/divisions', label: 'Divisions', end: false },
-  { to: '/demonstrations', label: 'Demos', end: false },
-  { to: '/contact', label: 'Contact', end: true },
-  { to: '/legal', label: 'Governance', end: true },
-];
 
 function SunIcon() {
   return (
@@ -31,85 +21,63 @@ function MoonIcon() {
 }
 
 export function SiteHeader() {
-  const { pathname } = useLocation();
   const { isLight, toggleTheme } = useTheme();
-  const { reducedEffects, osReducedMotion, toggleReducedEffects } = useVisualPrefs();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const themeActionLabel = isLight ? 'Switch to dark theme' : 'Switch to light theme';
-
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
+  const themeLabel = isLight ? 'Switch to dark theme' : 'Switch to light theme';
 
   useEffect(() => {
     if (!menuOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenuOpen(false);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [menuOpen]);
 
   return (
-    <header className="corp-header">
-      <div className="container corp-header__inner">
-        <Link to="/" className="corp-brand" aria-label="Ben-Dan Enterprises LLC Home">
-          <span className="corp-brand__seal" aria-hidden="true">
-            <img src="/images/bde-logo-256.webp" width={38} height={38} alt="" />
+    <header className="bde-header">
+      <div className="container bde-header__inner">
+        <a href="#top" className="bde-brand" aria-label="Ben-Dan Enterprises LLC">
+          <span className="bde-brand__seal" aria-hidden="true">
+            <img src="/images/bde-logo-256.webp" width={36} height={36} alt="" />
           </span>
-          <span className="corp-brand__copy">
+          <span className="bde-brand__copy">
             <strong>{SITE_CONFIG.shortName}</strong>
             <span>LLC &middot; PENNSYLVANIA</span>
           </span>
-        </Link>
+        </a>
 
-        <nav className="corp-nav-desktop" aria-label="Primary navigation">
-          <div className="corp-nav-links">
-            {NAV_ITEMS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) => `corp-nav-link ${isActive ? 'is-active' : ''}`}
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </div>
+        <nav className="bde-nav-desktop" aria-label="Primary navigation">
+          <a href="#operations" className="bde-nav-link">
+            Operations
+          </a>
+          <a href="#contact" className="bde-nav-link">
+            Contact
+          </a>
 
-          <div className="corp-header__controls">
-            <button
-              type="button"
-              className="corp-ctrl-btn"
-              aria-pressed={isLight}
-              aria-label={themeActionLabel}
-              onClick={toggleTheme}
-            >
-              {isLight ? <MoonIcon /> : <SunIcon />}
-              <span>{isLight ? 'Dark' : 'Light'}</span>
-            </button>
-
-            {!osReducedMotion && (
-              <button
-                type="button"
-                className={`corp-ctrl-btn ${reducedEffects ? 'is-active' : ''}`}
-                aria-pressed={reducedEffects}
-                onClick={toggleReducedEffects}
-                title="Toggle 3D & smooth-motion effects"
-              >
-                {reducedEffects ? 'Static' : 'Calm'}
-              </button>
-            )}
-          </div>
-        </nav>
-
-        <div className="corp-nav-mobile-bar">
           <button
             type="button"
-            className="corp-ctrl-btn"
+            className="bde-theme-btn"
             aria-pressed={isLight}
-            aria-label={themeActionLabel}
+            aria-label={themeLabel}
+            onClick={toggleTheme}
+          >
+            {isLight ? <MoonIcon /> : <SunIcon />}
+            <span>{isLight ? 'Dark' : 'Light'}</span>
+          </button>
+
+          <a href="#contact" className="bde-header__cta">
+            Get in touch
+          </a>
+        </nav>
+
+        <div className="bde-nav-mobile">
+          <button
+            type="button"
+            className="bde-theme-btn"
+            aria-pressed={isLight}
+            aria-label={themeLabel}
             onClick={toggleTheme}
           >
             {isLight ? <MoonIcon /> : <SunIcon />}
@@ -117,9 +85,9 @@ export function SiteHeader() {
 
           <button
             type="button"
-            className="corp-menu-btn"
+            className="bde-menu-btn"
             aria-expanded={menuOpen}
-            aria-controls="corp-mobile-drawer"
+            aria-controls="bde-mobile-menu"
             onClick={() => setMenuOpen((prev) => !prev)}
           >
             {menuOpen ? 'Close' : 'Menu'}
@@ -128,32 +96,14 @@ export function SiteHeader() {
       </div>
 
       {menuOpen && (
-        <nav id="corp-mobile-drawer" className="corp-mobile-drawer" aria-label="Mobile navigation">
-          <div className="container corp-mobile-drawer__inner">
-            {NAV_ITEMS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) => `corp-mobile-link ${isActive ? 'is-active' : ''}`}
-              >
-                {item.label}
-              </NavLink>
-            ))}
-
-            {!osReducedMotion && (
-              <button
-                type="button"
-                className="corp-ctrl-btn corp-ctrl-btn--full"
-                aria-pressed={reducedEffects}
-                onClick={() => {
-                  toggleReducedEffects();
-                  setMenuOpen(false);
-                }}
-              >
-                {reducedEffects ? 'Enable 3D & kinetic motion' : 'Switch to calm static view'}
-              </button>
-            )}
+        <nav id="bde-mobile-menu" className="bde-mobile-drawer" aria-label="Mobile navigation">
+          <div className="container bde-mobile-drawer__inner">
+            <a href="#operations" className="bde-mobile-link" onClick={() => setMenuOpen(false)}>
+              Core Operations
+            </a>
+            <a href="#contact" className="bde-mobile-link" onClick={() => setMenuOpen(false)}>
+              Contact
+            </a>
           </div>
         </nav>
       )}
