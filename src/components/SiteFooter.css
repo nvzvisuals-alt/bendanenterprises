@@ -32,6 +32,13 @@
   color: var(--ink-muted);
 }
 
+.bde-footer__left .bde-footer__tagline {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--cyan);
+}
+
 .bde-footer__right {
   display: inline-flex;
   flex-wrap: wrap;

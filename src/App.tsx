@@ -46,12 +46,12 @@ export function App() {
 
                 <h1 id="bde-hero-title" className="bde-hero__title">
                   <span>{SITE_CONFIG.shortName}. </span>
-                  <em>An independent operating umbrella.</em>
+                  <em>{SITE_CONFIG.tagline}</em>
                 </h1>
 
                 <p className="bde-hero__desc">
-                  {SITE_CONFIG.legalName} is a Pennsylvania limited liability company overseeing
-                  focused operations across technology and software, operational business
+                  {SITE_CONFIG.legalName} is an independent Pennsylvania operating umbrella
+                  overseeing focused work across technology and software, operational business
                   consulting, and visual media.
                 </p>
 
@@ -102,7 +102,8 @@ export function App() {
               <p className="ops-lead">
                 Rather than forcing every venture into a single mold, {SITE_CONFIG.legalName}{' '}
                 provides the shared legal and operational structure behind focused software,
-                consulting, and media work.
+                consulting, and media work—built to remove recurring friction so you can reclaim
+                time for what matters.
               </p>
             </header>
 
@@ -137,7 +138,7 @@ export function App() {
         </section>
 
         {/* ====================================================================
-            3. LIVE CONTACT SECTION (WIRED TO Kbendan@bendanenterprises.com)
+            3. LIVE CONTACT SECTION (ROLE-ROUTED: INFO, SALES & SUPPORT)
             ==================================================================== */}
         <ContactSection />
       </main>

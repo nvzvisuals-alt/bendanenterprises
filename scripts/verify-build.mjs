@@ -13,9 +13,17 @@ const IS_PUBLIC = requestedMode === 'public';
 const SITE_URL = (process.env.VITE_SITE_URL || 'https://bendanenterprises.com')
   .trim()
   .replace(/\/$/, '');
-const APPROVED_EMAIL = (process.env.VITE_CORPORATE_EMAIL || 'Kbendan@bendanenterprises.com')
+const PRIMARY_EMAIL = (process.env.VITE_CORPORATE_EMAIL || 'info@bendanenterprises.com')
   .trim()
   .replace(/^mailto:/i, '');
+const APPROVED_EMAILS = new Set(
+  [
+    PRIMARY_EMAIL,
+    'info@bendanenterprises.com',
+    'sales@bendanenterprises.com',
+    'support@bendanenterprises.com',
+  ].map((e) => e.toLowerCase())
+);
 
 const ARTWORK_BASES = ['hero-monolith', 'div-technology', 'div-consulting', 'div-media'];
 
@@ -27,7 +35,10 @@ const FORBIDDEN_PATTERNS = [
   { label: 'Dead placeholder anchor href="#"', regex: /href="#"/i },
   { label: 'Unapproved checkout link', regex: /checkout\.stripe\.com/i },
   { label: 'Potential secret or API key', regex: /(CF_API_TOKEN|CLOUDFLARE_API_TOKEN|GEMINI_API_KEY|RESEND_API_KEY|BEGIN PRIVATE KEY|ghp_[A-Za-z0-9]{20,})/ },
-  { label: 'Removed personal Gmail address', regex: /nvzvisuals@gmail\.com/i },
+  {
+    label: 'Removed personal Gmail or founder address',
+    regex: /(nvzvisuals@gmail\.com|kbendan@bendanenterprises\.com)/i,
+  },
 ];
 
 const TEXT_EXTS = new Set(['.ts', '.tsx', '.js', '.jsx', '.css', '.html', '.txt', '.svg', '.json', '.xml']);
@@ -87,7 +98,7 @@ for (const [label, dir] of [
     LITERAL_MAILTO_RE.lastIndex = 0;
     while ((m = LITERAL_MAILTO_RE.exec(content))) {
       const foundEmail = m[1].toLowerCase();
-      if (foundEmail !== APPROVED_EMAIL.toLowerCase()) {
+      if (!APPROVED_EMAILS.has(foundEmail)) {
         failures.push(`Unapproved mailto address "${foundEmail}" in ${label}${rel}`);
       }
     }
@@ -154,5 +165,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `[verify-build:BenDanEnterprises:${requestedMode}] PASS — 0 leaks, 0 forbidden terms, 15 WebPs, og-share.png (1200x630), CNAME + sitemap.xml + .nojekyll verified, email=${APPROVED_EMAIL}.`
+  `[verify-build:BenDanEnterprises:${requestedMode}] PASS — 0 leaks, 0 forbidden terms, 15 WebPs, og-share.png (1200x630), CNAME + sitemap.xml + .nojekyll verified, emails=${[...APPROVED_EMAILS].join(', ')}.`
 );

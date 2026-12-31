@@ -6,13 +6,13 @@ Streamlined, launch-ready single-page corporate site for **Ben-Dan Enterprises L
 
 ## Switching Contact Email or Backend Later
 Everything is controlled in one file: `src/config/siteConfig.ts` (or via GitHub repository variables):
-1. **Change destination email (currently `Kbendan@bendanenterprises.com`):**
-   Update `DEFAULT_CONTACT_EMAIL` in `src/config/siteConfig.ts` (or set `VITE_CORPORATE_EMAIL` in GitHub Actions variables). The direct `mailto:` link, copy button, and FormSubmit relay update automatically.
+1. **Role-based email routing (`info@`, `sales@`, `support@bendanenterprises.com`):**
+   Update `CONTACT_CHANNELS` or `INQUIRY_TOPICS` in `src/config/siteConfig.ts` (or set `VITE_CORPORATE_EMAIL` in GitHub Actions variables for the primary default). Direct `mailto:` links, copy buttons, footer email, and FormSubmit routing update automatically.
 2. **Switch to a Cloudflare Worker + Resend API backend later:**
-   Set `VITE_CONTACT_ENDPOINT` (or `customEndpoint` in `src/config/siteConfig.ts`). When configured, the form sends JSON `{ name, email, topic, message }` directly to your Worker endpoint instead of FormSubmit with zero UI edits.
+   Set `VITE_CONTACT_ENDPOINT` (or `customEndpoint` in `src/config/siteConfig.ts`). When configured, the form sends JSON `{ name, email, topic, targetEmail, message }` directly to your Worker endpoint instead of FormSubmit with zero UI edits.
 
 ### First-Time FormSubmit Activation Note
-On the very first test submission from the live site via FormSubmit, FormSubmit sends a one-time confirmation email to `Kbendan@bendanenterprises.com`. Click that activation link once, and every subsequent inquiry delivers straight to your inbox.
+On the very first test submission routed to each role address (`info@bendanenterprises.com`, `sales@bendanenterprises.com`, `support@bendanenterprises.com`), FormSubmit sends a one-time confirmation email to that address. Click each activation link once, and every subsequent inquiry delivers straight to your inbox.
 
 ## Local Commands
 ```bash

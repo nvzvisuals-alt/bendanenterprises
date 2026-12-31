@@ -9,7 +9,7 @@ const IS_PUBLIC_RELEASE = process.env.PREVIEW_MODE !== 'true';
 const SITE_URL = (process.env.VITE_SITE_URL || 'https://bendanenterprises.com')
   .trim()
   .replace(/\/$/, '');
-const CORPORATE_EMAIL = (process.env.VITE_CORPORATE_EMAIL || 'Kbendan@bendanenterprises.com')
+const CORPORATE_EMAIL = (process.env.VITE_CORPORATE_EMAIL || 'info@bendanenterprises.com')
   .trim()
   .replace(/^mailto:/i, '');
 
@@ -41,7 +41,7 @@ function main() {
 
   const safeEmail = escapeAttr(CORPORATE_EMAIL);
   const noscriptSummary =
-    `<noscript><main style="max-width:44rem;margin:3rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif"><h1>Ben-Dan Enterprises LLC</h1><p>Pennsylvania limited liability company serving as an independent operating umbrella across Technology &amp; Software, Consulting &amp; Business Solutions, and Media &amp; Knowledge.</p><p>Contact: <a href="mailto:${safeEmail}">${safeEmail}</a></p></main></noscript>`;
+    `<noscript><main style="max-width:44rem;margin:3rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif"><h1>Ben-Dan Enterprises LLC</h1><p><em>Reclaim Time for What Matters.</em></p><p>Pennsylvania limited liability company serving as an independent operating umbrella across Technology &amp; Software, Consulting &amp; Business Solutions, and Media &amp; Knowledge.</p><p>Contact: <a href="mailto:${safeEmail}">${safeEmail}</a> &middot; <a href="mailto:sales@bendanenterprises.com">sales@bendanenterprises.com</a> &middot; <a href="mailto:support@bendanenterprises.com">support@bendanenterprises.com</a></p></main></noscript>`;
   html = html.replace('<div id="root"></div>', `<div id="root"></div>\n    ${noscriptSummary}`);
 
   const robotsPath = path.join(DIST_DIR, 'robots.txt');
@@ -65,10 +65,12 @@ function main() {
       '@context': 'https://schema.org',
       '@type': 'Organization',
       name: 'Ben-Dan Enterprises LLC',
+      slogan: 'Reclaim Time for What Matters.',
       url: SITE_URL,
       logo: `${SITE_URL}/images/bde-logo-512.webp`,
+      email: CORPORATE_EMAIL,
       description:
-        'Pennsylvania-based operating umbrella across technology and software, consulting and business solutions, and media.',
+        'Reclaim Time for What Matters. Pennsylvania-based operating umbrella across technology and software, consulting and business solutions, and media.',
     });
 
     const extraHeadTags = [

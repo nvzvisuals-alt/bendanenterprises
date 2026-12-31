@@ -11,6 +11,7 @@ export function SiteFooter({ onOpenLegal }: SiteFooterProps) {
       <div className="container bde-footer__inner">
         <div className="bde-footer__left">
           <strong>{SITE_CONFIG.legalName}</strong>
+          <span className="bde-footer__tagline">{SITE_CONFIG.tagline}</span>
           <span>{SITE_CONFIG.jurisdiction}</span>
         </div>
 

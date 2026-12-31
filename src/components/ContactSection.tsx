@@ -1,5 +1,11 @@
 import { useState, type FormEvent } from 'react';
-import { SITE_CONFIG } from '../config/siteConfig';
+import {
+  CONTACT_CHANNELS,
+  INQUIRY_TOPICS,
+  SITE_CONFIG,
+  getChannelEmail,
+  getFormSubmitEndpoint,
+} from '../config/siteConfig';
 import './ContactSection.css';
 
 interface FormState {
@@ -13,7 +19,7 @@ interface FormState {
 const INITIAL_FORM: FormState = {
   name: '',
   email: '',
-  topic: 'General Inquiry',
+  topic: INQUIRY_TOPICS[0].label,
   message: '',
   honeypot: '',
 };
@@ -25,13 +31,17 @@ export function ContactSection() {
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [status, setStatus] = useState<SubmitStatus>('idle');
   const [feedback, setFeedback] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
 
-  const { email: targetEmail, customEndpoint, formSubmitEndpoint } = SITE_CONFIG.contact;
-  const activeEndpoint = customEndpoint || formSubmitEndpoint;
+  const selectedTopic =
+    INQUIRY_TOPICS.find((item) => item.label === form.topic) ?? INQUIRY_TOPICS[0];
+  const routedEmail = getChannelEmail(selectedTopic.channel);
+
+  const { customEndpoint } = SITE_CONFIG.contact;
   const usingCustomBackend = Boolean(customEndpoint);
+  const activeEndpoint = customEndpoint || getFormSubmitEndpoint(routedEmail);
 
-  const mailtoFallbackHref = `mailto:${targetEmail}?subject=${encodeURIComponent(
+  const mailtoFallbackHref = `mailto:${routedEmail}?subject=${encodeURIComponent(
     `[${form.topic}] Inquiry — ${SITE_CONFIG.legalName}`
   )}&body=${encodeURIComponent(
     `Name: ${form.name.trim()}\nReply Email: ${form.email.trim()}\n\n${form.message.trim()}`
@@ -64,6 +74,7 @@ export function ContactSection() {
             name: form.name.trim(),
             email: form.email.trim(),
             topic: form.topic,
+            targetEmail: routedEmail,
             message: form.message.trim(),
           }
         : {
@@ -95,54 +106,69 @@ export function ContactSection() {
 
       setStatus('sent');
       setFeedback(
-        'Message sent. Thank you for reaching out—we will review your inquiry and reply directly.'
+        `Message sent to ${routedEmail}. Thank you for reaching out—we will review your inquiry and reply directly.`
       );
       setForm(INITIAL_FORM);
     } catch {
       setStatus('error');
       setFeedback(
-        `We couldn't submit through the form right now. Please email ${targetEmail} directly or use the email button below.`
+        `We couldn't submit through the form right now. Please email ${routedEmail} directly or use the email button below.`
       );
     }
   };
 
-  const handleCopyEmail = async () => {
+  const handleCopyEmail = async (email: string) => {
     try {
-      await navigator.clipboard.writeText(targetEmail);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2400);
+      await navigator.clipboard.writeText(email);
+      setCopiedEmail(email);
+      window.setTimeout(() => {
+        setCopiedEmail((current) => (current === email ? null : current));
+      }, 2400);
     } catch {
-      setCopied(false);
+      setCopiedEmail(null);
     }
   };
 
   return (
     <section id="contact" className="contact-band" aria-labelledby="contact-heading">
       <div className="container contact-grid">
-        {/* Left Editorial Contact Info */}
+        {/* Left Editorial Contact Directory */}
         <div className="contact-copy">
           <span className="kicker">Direct Inquiries</span>
           <h2 id="contact-heading" className="contact-title">
             Get in <em>touch.</em>
           </h2>
           <p className="contact-lead">
-            For general inquiries, operational consulting, media opportunities, or company
-            correspondence, send a note using the form or reach out directly by email.
+            Reach the right inbox directly or send a note through the form. Every inquiry is
+            routed cleanly so we can help you reclaim time for what matters.
           </p>
 
-          <div className="contact-direct-block">
-            <span className="contact-direct-block__label">Direct Email</span>
-            <a href={`mailto:${targetEmail}`} className="contact-direct-block__email">
-              {targetEmail}
-            </a>
-            <div className="contact-direct-block__actions">
-              <button type="button" className="contact-copy-btn" onClick={handleCopyEmail}>
-                {copied ? 'Email copied ✓' : 'Copy email address'}
-              </button>
-              <span className="sr-only" aria-live="polite">
-                {copied ? 'Email address copied to clipboard.' : ''}
-              </span>
-            </div>
+          <div className="contact-directory" aria-label="Department email addresses">
+            {CONTACT_CHANNELS.map((channel) => {
+              const isCopied = copiedEmail === channel.email;
+              return (
+                <div key={channel.key} className="contact-channel">
+                  <div className="contact-channel__meta">
+                    <span className="contact-channel__label">{channel.label}</span>
+                    <a href={`mailto:${channel.email}`} className="contact-channel__email">
+                      {channel.email}
+                    </a>
+                    <span className="contact-channel__desc">{channel.summary}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="contact-copy-btn"
+                    onClick={() => handleCopyEmail(channel.email)}
+                    aria-label={`Copy ${channel.email}`}
+                  >
+                    {isCopied ? 'Copied ✓' : 'Copy'}
+                  </button>
+                </div>
+              );
+            })}
+            <span className="sr-only" aria-live="polite">
+              {copiedEmail ? `${copiedEmail} copied to clipboard.` : ''}
+            </span>
           </div>
 
           <p className="contact-safety-note">
@@ -151,7 +177,7 @@ export function ContactSection() {
           </p>
         </div>
 
-        {/* Right Live Email Form */}
+        {/* Right Live Role-Routed Email Form */}
         <div className="contact-form-wrap">
           <form onSubmit={handleSubmit} noValidate className="contact-form">
             {/* Spam Honeypot */}
@@ -204,12 +230,15 @@ export function ContactSection() {
                 value={form.topic}
                 onChange={(e) => setForm((p) => ({ ...p, topic: e.target.value }))}
               >
-                <option>General Inquiry</option>
-                <option>Technology &amp; Software</option>
-                <option>Consulting &amp; Business Solutions</option>
-                <option>Media &amp; Knowledge</option>
-                <option>Partnership / Corporate</option>
+                {INQUIRY_TOPICS.map((item) => (
+                  <option key={item.label} value={item.label}>
+                    {item.label}
+                  </option>
+                ))}
               </select>
+              <span className="field-route-hint">
+                Routes to <strong>{routedEmail}</strong>
+              </span>
             </div>
 
             <div className="field">
@@ -238,7 +267,7 @@ export function ContactSection() {
               <p>{feedback}</p>
               {status === 'error' && (
                 <a href={mailtoFallbackHref} className="form-status__fallback">
-                  Open prefilled email in your mail app ↗
+                  Open prefilled email to {routedEmail} ↗
                 </a>
               )}
             </div>
