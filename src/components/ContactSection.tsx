@@ -4,7 +4,6 @@ import {
   INQUIRY_TOPICS,
   SITE_CONFIG,
   getChannelEmail,
-  getFormSubmitEndpoint,
 } from '../config/siteConfig';
 import './ContactSection.css';
 
@@ -37,10 +36,6 @@ export function ContactSection() {
     INQUIRY_TOPICS.find((item) => item.label === form.topic) ?? INQUIRY_TOPICS[0];
   const routedEmail = getChannelEmail(selectedTopic.channel);
 
-  const { customEndpoint } = SITE_CONFIG.contact;
-  const usingCustomBackend = Boolean(customEndpoint);
-  const activeEndpoint = customEndpoint || getFormSubmitEndpoint(routedEmail);
-
   const mailtoFallbackHref = `mailto:${routedEmail}?subject=${encodeURIComponent(
     `[${form.topic}] Inquiry — ${SITE_CONFIG.legalName}`
   )}&body=${encodeURIComponent(
@@ -69,26 +64,16 @@ export function ContactSection() {
     setFeedback('');
 
     try {
-      const payload = usingCustomBackend
-        ? {
-            name: form.name.trim(),
-            email: form.email.trim(),
-            topic: form.topic,
-            targetEmail: routedEmail,
-            message: form.message.trim(),
-          }
-        : {
-            name: form.name.trim(),
-            email: form.email.trim(),
-            topic: form.topic,
-            message: form.message.trim(),
-            _subject: `[Ben-Dan Enterprises] ${form.topic} from ${form.name.trim()}`,
-            _template: 'table',
-            _captcha: 'false',
-            _honey: '',
-          };
+      const payload = {
+        name: form.name.trim(),
+        email: form.email.trim(),
+        topic: form.topic,
+        targetEmail: routedEmail,
+        message: form.message.trim(),
+        honeypot: form.honeypot,
+      };
 
-      const res = await fetch(activeEndpoint, {
+      const res = await fetch(SITE_CONFIG.contact.endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -98,10 +83,11 @@ export function ContactSection() {
       });
 
       const data = await res.json().catch(() => ({}));
-      const isOk = res.ok && data?.success !== 'false' && data?.success !== false;
+      const isOk = res.ok && (data?.ok === true || data?.success === true);
 
       if (!isOk) {
-        throw new Error(typeof data?.message === 'string' ? data.message : `HTTP ${res.status}`);
+        const serverErr = typeof data?.error === 'string' ? data.error : '';
+        throw new Error(serverErr || `HTTP ${res.status}`);
       }
 
       setStatus('sent');
@@ -109,11 +95,12 @@ export function ContactSection() {
         `Message sent to ${routedEmail}. Thank you for reaching out—we will review your inquiry and reply directly.`
       );
       setForm(INITIAL_FORM);
-    } catch {
+    } catch (err) {
       setStatus('error');
-      setFeedback(
-        `We couldn't submit through the form right now. Please email ${routedEmail} directly or use the email button below.`
-      );
+      const message = err instanceof Error && err.message && !err.message.startsWith('HTTP ')
+        ? err.message
+        : `We couldn't submit through the form right now. Please email ${routedEmail} directly or use the email button below.`;
+      setFeedback(message);
     }
   };
 

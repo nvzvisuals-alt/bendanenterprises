@@ -2,20 +2,21 @@
  * Single source of truth for Ben-Dan Enterprises LLC public site settings.
  *
  * TO UPDATE ROLE CONTACT EMAILS LATER:
- *   Edit `CONTACT_CHANNELS` below (or set `VITE_CORPORATE_EMAIL` for the primary default).
- *   Direct mailto links, copy buttons, footer email, and FormSubmit routing update automatically.
+ *   Edit `CONTACT_CHANNELS` below (and update `worker/wrangler.jsonc` + `worker/src/index.js`).
  *
- * TO SWITCH TO A CLOUDFLARE WORKER / RESEND BACKEND LATER:
- *   Set `VITE_CONTACT_ENDPOINT="https://your-worker.bendanenterprises.com/contact"`
- *   (or populate `customEndpoint` below). When set, the contact form posts JSON
- *   `{ name, email, topic, targetEmail, message }` directly to your backend with zero UI changes.
+ * CONTACT FORM BACKEND:
+ *   Defaults to the first-party Cloudflare Worker (`bendan-contact-api`) at
+ *   `https://contact.bendanenterprises.com/contact` powered by Cloudflare Email Sending.
+ *   Override via `VITE_CONTACT_ENDPOINT` at build time if switching backends later.
  */
 
 const DEFAULT_PRIMARY_EMAIL = 'info@bendanenterprises.com';
+const DEFAULT_CONTACT_ENDPOINT = 'https://contact.bendanenterprises.com/contact';
 
 const configuredPrimaryEmail =
   (import.meta.env.VITE_CORPORATE_EMAIL ?? '').trim() || DEFAULT_PRIMARY_EMAIL;
-const configuredCustomEndpoint = (import.meta.env.VITE_CONTACT_ENDPOINT ?? '').trim();
+const configuredContactEndpoint =
+  (import.meta.env.VITE_CONTACT_ENDPOINT ?? '').trim() || DEFAULT_CONTACT_ENDPOINT;
 const configuredSiteUrl = (import.meta.env.VITE_SITE_URL ?? 'https://bendanenterprises.com')
   .trim()
   .replace(/\/$/, '');
@@ -68,10 +69,6 @@ export function getChannelEmail(channelKey: ContactChannelKey): string {
   return CONTACT_CHANNELS.find((c) => c.key === channelKey)?.email ?? configuredPrimaryEmail;
 }
 
-export function getFormSubmitEndpoint(email: string): string {
-  return `https://formsubmit.co/ajax/${encodeURIComponent(email)}`;
-}
-
 export const SITE_CONFIG = {
   siteUrl: configuredSiteUrl,
   legalName: 'Ben-Dan Enterprises LLC',
@@ -81,11 +78,7 @@ export const SITE_CONFIG = {
   contact: {
     email: configuredPrimaryEmail,
     channels: CONTACT_CHANNELS,
-    /**
-     * Optional custom backend URL (e.g. Cloudflare Worker + Resend API).
-     * When empty, falls back cleanly to FormSubmit AJAX forwarding -> routed role email.
-     */
-    customEndpoint: configuredCustomEndpoint,
+    endpoint: configuredContactEndpoint,
   },
   logo: {
     src: '/images/bde-logo-512.webp',

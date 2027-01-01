@@ -39,6 +39,10 @@ const FORBIDDEN_PATTERNS = [
     label: 'Removed personal Gmail or founder address',
     regex: /(nvzvisuals@gmail\.com|kbendan@bendanenterprises\.com)/i,
   },
+  {
+    label: 'Offline FormSubmit endpoint',
+    regex: /formsubmit\.co/i,
+  },
 ];
 
 const TEXT_EXTS = new Set(['.ts', '.tsx', '.js', '.jsx', '.css', '.html', '.txt', '.svg', '.json', '.xml']);

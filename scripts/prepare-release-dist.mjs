@@ -172,15 +172,18 @@ function main() {
 
   // Security headers (used if mirrored to Cloudflare/Netlify; harmless on GitHub Pages)
   const hashes = computeInlineScriptHashes(html);
-  const customEndpoint = (process.env.VITE_CONTACT_ENDPOINT || '').trim();
-  const connectList = ["'self'", 'https://formsubmit.co'];
-  if (customEndpoint) {
+  const contactEndpoint = (
+    process.env.VITE_CONTACT_ENDPOINT || 'https://contact.bendanenterprises.com/contact'
+  ).trim();
+  const connectSet = new Set(["'self'", 'https://contact.bendanenterprises.com']);
+  if (contactEndpoint) {
     try {
-      connectList.push(new URL(customEndpoint).origin);
+      connectSet.add(new URL(contactEndpoint).origin);
     } catch {
       // Ignore malformed origin
     }
   }
+  const connectList = [...connectSet];
 
   const csp = [
     "default-src 'self'",
@@ -192,7 +195,7 @@ function main() {
     "object-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",
-    "form-action 'self' https://formsubmit.co",
+    `form-action ${connectList.join(' ')}`,
     'upgrade-insecure-requests',
   ].join('; ');
 

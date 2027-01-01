@@ -1,18 +1,13 @@
 # Ben-Dan Enterprises LLC (`bendanenterprises.com`)
 
-Streamlined, launch-ready single-page corporate site for **Ben-Dan Enterprises LLC** (Pennsylvania LLC), configured for immediate **GitHub Pages** deployment.
+Streamlined, launch-ready single-page corporate site for **Ben-Dan Enterprises LLC** (Pennsylvania LLC), hosted on **GitHub Pages** with a first-party **Cloudflare Worker + Cloudflare Email Sending** contact API.
 
 > **Note:** The full v2.0 kinetic 3D/scrollytelling/YouTube-theater redesign is preserved intact on Git branch `v2-monolith-redesign`.
 
-## Switching Contact Email or Backend Later
-Everything is controlled in one file: `src/config/siteConfig.ts` (or via GitHub repository variables):
-1. **Role-based email routing (`info@`, `sales@`, `support@bendanenterprises.com`):**
-   Update `CONTACT_CHANNELS` or `INQUIRY_TOPICS` in `src/config/siteConfig.ts` (or set `VITE_CORPORATE_EMAIL` in GitHub Actions variables for the primary default). Direct `mailto:` links, copy buttons, footer email, and FormSubmit routing update automatically.
-2. **Switch to a Cloudflare Worker + Resend API backend later:**
-   Set `VITE_CONTACT_ENDPOINT` (or `customEndpoint` in `src/config/siteConfig.ts`). When configured, the form sends JSON `{ name, email, topic, targetEmail, message }` directly to your Worker endpoint instead of FormSubmit with zero UI edits.
-
-### First-Time FormSubmit Activation Note
-On the very first test submission routed to each role address (`info@bendanenterprises.com`, `sales@bendanenterprises.com`, `support@bendanenterprises.com`), FormSubmit sends a one-time confirmation email to that address. Click each activation link once, and every subsequent inquiry delivers straight to your inbox.
+## Contact Form Architecture (`contact.bendanenterprises.com`)
+- **Frontend Config:** `src/config/siteConfig.ts` points to `https://contact.bendanenterprises.com/contact` (overrideable via `VITE_CONTACT_ENDPOINT`) and routes inquiries across `info@`, `sales@`, and `support@bendanenterprises.com`.
+- **Cloudflare Worker (`worker/`):** `bendan-contact-api` (`worker/src/index.js`, `worker/wrangler.jsonc`) validates CORS origin, payload bounds, honeypot, and allowlisted recipients, then delivers via Cloudflare's native `send_email` binding from `noreply@mail.bendanenterprises.com` with `Reply-To` set to the visitor's email.
+- **Sending Subdomain:** `mail.bendanenterprises.com` carries isolated SPF/DKIM/DMARC records on Cloudflare Email Sending so the apex `bendanenterprises.com` Google Workspace MX/SPF/DKIM records stay untouched.
 
 ## Local Commands
 ```bash
@@ -22,7 +17,6 @@ npm run build     # Public release build (CNAME, sitemap.xml, canonical, leak/as
 npm run preview   # http://127.0.0.1:4175
 ```
 
-## Deploying Live Today on GitHub Pages
-1. Create a GitHub repository and push `main` (`git remote add origin ... && git push -u origin main`).
-2. In GitHub **Settings → Pages**, set **Source** to **GitHub Actions**.
-3. Point your `bendanenterprises.com` DNS A / CNAME records to GitHub Pages (GitHub reads `dist/CNAME` automatically).
+## Deploying
+- **Frontend:** Pushing to `main` runs `.github/workflows/deploy.yml` and publishes `dist/` to GitHub Pages (`bendanenterprises.com`).
+- **Contact Worker:** Source lives in `worker/` (`wrangler.jsonc` + `src/index.js`), deployed to `contact.bendanenterprises.com`.
