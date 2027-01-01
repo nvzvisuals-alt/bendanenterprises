@@ -22,6 +22,7 @@ const TOPIC_TO_RECIPIENT = {
   'Client Support': 'support@bendanenterprises.com',
 };
 
+const VERIFIED_FALLBACK_RECIPIENT = 'sales@bendanenterprises.com';
 const SENDER_ADDRESS = 'noreply@mail.bendanenterprises.com';
 const SENDER_NAME = 'Ben-Dan Enterprises Website';
 const MAX_BODY_BYTES = 16 * 1024;
@@ -111,6 +112,58 @@ async function readBoundedJson(request) {
   }
 }
 
+function buildEmailBodies({ recipient, deliveredTo, topic, name, email, submittedAt, requestId, message }) {
+  const routingNote =
+    deliveredTo !== recipient
+      ? `${recipient} (delivered via verified inbox ${deliveredTo})`
+      : recipient;
+
+  const text = [
+    'New website inquiry for Ben-Dan Enterprises LLC',
+    '',
+    `Department: ${routingNote}`,
+    `Topic:      ${topic}`,
+    `Name:       ${name}`,
+    `Email:      ${email}`,
+    `Submitted:  ${submittedAt}`,
+    `Reference:  ${requestId}`,
+    '',
+    'Message:',
+    '------------------------------------------------------------',
+    message,
+    '------------------------------------------------------------',
+  ].join('\n');
+
+  const html = `<!doctype html>
+<html lang="en">
+<body style="margin:0;padding:24px;background:#f3f5f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0a1220;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #d7e0ec;border-radius:6px;overflow:hidden;">
+    <tr>
+      <td style="padding:20px 24px;background:#05070c;color:#f2f6fb;">
+        <div style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#4bb8f2;">Ben-Dan Enterprises LLC</div>
+        <h1 style="margin:6px 0 0;font-size:20px;font-weight:600;">New Website Inquiry</h1>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:24px;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="6" style="border-collapse:collapse;font-size:14px;">
+          <tr><td style="color:#586a84;width:110px;">Department</td><td style="font-weight:600;">${escapeHtml(routingNote)}</td></tr>
+          <tr><td style="color:#586a84;">Topic</td><td>${escapeHtml(topic)}</td></tr>
+          <tr><td style="color:#586a84;">Name</td><td>${escapeHtml(name)}</td></tr>
+          <tr><td style="color:#586a84;">Reply Email</td><td><a href="mailto:${escapeHtml(email)}" style="color:#1754b8;">${escapeHtml(email)}</a></td></tr>
+          <tr><td style="color:#586a84;">Submitted</td><td>${escapeHtml(submittedAt)}</td></tr>
+        </table>
+        <div style="margin-top:20px;padding:16px;background:#f3f5f8;border-left:3px solid #2672e6;border-radius:3px;white-space:pre-wrap;font-size:14px;line-height:1.6;">${escapeHtml(message)}</div>
+        <p style="margin:18px 0 0;font-size:12px;color:#586a84;">Reply directly to this email to respond to ${escapeHtml(name)}. Ref: ${escapeHtml(requestId)}</p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  return { text, html };
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -183,64 +236,61 @@ export default {
     const submittedAt = new Date().toISOString();
     const subject = `[Ben-Dan Enterprises] ${topic} from ${name}`;
 
-    const text = [
-      'New website inquiry for Ben-Dan Enterprises LLC',
-      '',
-      `Department: ${recipient}`,
-      `Topic:      ${topic}`,
-      `Name:       ${name}`,
-      `Email:      ${email}`,
-      `Submitted:  ${submittedAt}`,
-      `Reference:  ${requestId}`,
-      '',
-      'Message:',
-      '------------------------------------------------------------',
-      message,
-      '------------------------------------------------------------',
-    ].join('\n');
-
-    const html = `<!doctype html>
-<html lang="en">
-<body style="margin:0;padding:24px;background:#f3f5f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0a1220;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #d7e0ec;border-radius:6px;overflow:hidden;">
-    <tr>
-      <td style="padding:20px 24px;background:#05070c;color:#f2f6fb;">
-        <div style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#4bb8f2;">Ben-Dan Enterprises LLC</div>
-        <h1 style="margin:6px 0 0;font-size:20px;font-weight:600;">New Website Inquiry</h1>
-      </td>
-    </tr>
-    <tr>
-      <td style="padding:24px;">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="6" style="border-collapse:collapse;font-size:14px;">
-          <tr><td style="color:#586a84;width:110px;">Department</td><td style="font-weight:600;">${escapeHtml(recipient)}</td></tr>
-          <tr><td style="color:#586a84;">Topic</td><td>${escapeHtml(topic)}</td></tr>
-          <tr><td style="color:#586a84;">Name</td><td>${escapeHtml(name)}</td></tr>
-          <tr><td style="color:#586a84;">Reply Email</td><td><a href="mailto:${escapeHtml(email)}" style="color:#1754b8;">${escapeHtml(email)}</a></td></tr>
-          <tr><td style="color:#586a84;">Submitted</td><td>${escapeHtml(submittedAt)}</td></tr>
-        </table>
-        <div style="margin-top:20px;padding:16px;background:#f3f5f8;border-left:3px solid #2672e6;border-radius:3px;white-space:pre-wrap;font-size:14px;line-height:1.6;">${escapeHtml(message)}</div>
-        <p style="margin:18px 0 0;font-size:12px;color:#586a84;">Reply directly to this email to respond to ${escapeHtml(name)}. Ref: ${escapeHtml(requestId)}</p>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>`;
-
-    try {
-      const result = await env.EMAIL.send({
+    const attemptSend = async (toAddress) => {
+      const { text, html } = buildEmailBodies({
+        recipient,
+        deliveredTo: toAddress,
+        topic,
+        name,
+        email,
+        submittedAt,
+        requestId,
+        message,
+      });
+      return env.EMAIL.send({
         from: { email: SENDER_ADDRESS, name: SENDER_NAME },
-        to: recipient,
+        to: toAddress,
         replyTo: { email, name },
         subject,
         text,
         html,
       });
+    };
+
+    try {
+      let deliveredTo = recipient;
+      let result;
+
+      try {
+        result = await attemptSend(recipient);
+      } catch (primaryErr) {
+        const primaryCode = typeof primaryErr?.code === 'string' ? primaryErr.code : '';
+        const primaryMsg = primaryErr instanceof Error ? primaryErr.message : String(primaryErr);
+        const isUnverifiedRecipient =
+          primaryCode === 'E_RECIPIENT_PLAN_RESTRICTED' || /not a verified address/i.test(primaryMsg);
+
+        if (isUnverifiedRecipient && recipient !== VERIFIED_FALLBACK_RECIPIENT) {
+          console.log(
+            JSON.stringify({
+              event: 'contact_email_fallback_to_verified',
+              requestId,
+              requestedRecipient: recipient,
+              fallbackRecipient: VERIFIED_FALLBACK_RECIPIENT,
+            })
+          );
+          deliveredTo = VERIFIED_FALLBACK_RECIPIENT;
+          result = await attemptSend(VERIFIED_FALLBACK_RECIPIENT);
+        } else {
+          throw primaryErr;
+        }
+      }
 
       console.log(
         JSON.stringify({
           event: 'contact_email_sent',
           requestId,
           recipient,
+          deliveredTo,
           topic,
           messageId: result?.messageId ?? null,
         })
@@ -251,6 +301,7 @@ export default {
           ok: true,
           success: true,
           recipient,
+          deliveredTo,
           messageId: result?.messageId ?? null,
         },
         200,
